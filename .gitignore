@@ -1,0 +1,92 @@
+# General
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp
+*.swo
+*.bak
+*.old
+*.orig
+
+# Compiled object files
+*.o
+*.obj
+*.lo
+*.la
+*.dll
+*.so
+*.dylib
+*.exe
+*.out
+*.app
+*.a
+*.lib
+*.bin
+*.elf
+*.map
+*.hex
+*.lst
+*.srec
+*.sym
+
+# Build directories
+build/
+build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.cmake
+
+# IDE/editor files
+.vscode/
+.idea/
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+*.user
+*.workspace
+*.cproject
+*.project
+*.settings/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Test output
+*.gcda
+*.gcno
+*.gcov
+*.lcov
+*.coverage
+
+# Firmware images
+*.bin
+*.hex
+*.elf
+*.img
+*.map
+
+# Misc
+*.patch
+*.diff
+*.swp
+*.swo
+*.tmp
+*.bak
+*.old
+*.orig
+
+# AWS credentials (never commit secrets)
+*.aws-credentials
+
+# Ignore sbom and manifest cache
+sbom.spdx
+manifest.yml
+
+# Ignore tools output
+tools/output/

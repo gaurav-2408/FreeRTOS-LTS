@@ -8,7 +8,7 @@ add_library(freertos_config INTERFACE)
 
 target_include_directories(freertos_config
     INTERFACE
-    "../template_configuration"
+    "."
 )
 
 if (DEFINED FREERTOS_SMP_EXAMPLE AND FREERTOS_SMP_EXAMPLE STREQUAL "1")
@@ -20,8 +20,14 @@ endif()
 # Select the heap port.  values between 1-4 will pick a heap.
 set(FREERTOS_HEAP "4" CACHE STRING "" FORCE)
 
-# Select the native compile PORT
-set(FREERTOS_PORT "TEMPLATE" CACHE STRING "" FORCE)
+# Select a host port that can actually execute the demo where possible.
+if (WIN32)
+    set(FREERTOS_PORT "MSVC_MINGW" CACHE STRING "" FORCE)
+elseif (UNIX)
+    set(FREERTOS_PORT "GCC_POSIX" CACHE STRING "" FORCE)
+else()
+    set(FREERTOS_PORT "TEMPLATE" CACHE STRING "" FORCE)
+endif()
 
 # Adding the FreeRTOS-Kernel subdirectory
 add_subdirectory(${FREERTOS_KERNEL_PATH} FreeRTOS-Kernel)
@@ -67,8 +73,11 @@ target_compile_options(freertos_kernel PRIVATE
 
 add_executable(${PROJECT_NAME}
     main.c
+    edf_scheduler.c
+    sensors.c
 )
 
 target_link_libraries(${PROJECT_NAME} freertos_kernel freertos_config)
 
-set_property(TARGET freertos_kernel PROPERTY C_STANDARD 90)
+set_property(TARGET freertos_kernel PROPERTY C_STANDARD 99)
+set_property(TARGET ${PROJECT_NAME} PROPERTY C_STANDARD 99)

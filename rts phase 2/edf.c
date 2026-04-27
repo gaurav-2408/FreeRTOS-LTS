@@ -138,32 +138,28 @@ void edf_scheduler(int hp) {
                 break;
             }
 
-            /* REINSERT */
-            insert_job(&rq, curr, 1);
-
+            /* PREEMPT ONLY IF READY QUEUE HEAD HAS AN EARLIER DEADLINE */
             Job *next = rq;
-            rq = rq->next;
 
-            if (next != curr) {
+            if (next != NULL && next->abs_deadline < curr->abs_deadline) {
+                insert_job(&rq, curr, 1);
 
-                if (next->abs_deadline < curr->abs_deadline) {
-                    involuntary_cs++;
-                    preemptions_count++;
-                    logs[log_count++] =
-                        (ExecLog){start, time, curr->task_id, curr->job_id};
+                next = rq;
+                rq = rq->next;
 
-                    curr = next;
-                    start = time;
+                involuntary_cs++;
+                preemptions_count++;
+                logs[log_count++] =
+                    (ExecLog){start, time, curr->task_id, curr->job_id};
 
-                    tid = curr->task_id - 1;
-                    jid = curr->job_id - 1;
+                curr = next;
+                start = time;
 
-                    if (job_stats[tid][jid].first_start == -1)
-                        job_stats[tid][jid].first_start = time;
-                } else {
-                    // Deadlines equal or later, don't preempt to reduce cache impact
-                    // Keep curr running
-                }
+                tid = curr->task_id - 1;
+                jid = curr->job_id - 1;
+
+                if (job_stats[tid][jid].first_start == -1)
+                    job_stats[tid][jid].first_start = time;
             }
         }
     }

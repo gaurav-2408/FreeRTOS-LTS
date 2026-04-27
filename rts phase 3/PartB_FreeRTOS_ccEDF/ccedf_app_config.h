@@ -1,0 +1,27 @@
+#ifndef CCEDF_APP_CONFIG_H
+#define CCEDF_APP_CONFIG_H
+
+#include "FreeRTOS.h"
+
+#define CCEDF_MAX_TASKS                       8U
+#define CCEDF_MAX_JOBS_PER_TASK               64U
+#define CCEDF_EVENT_QUEUE_LENGTH              32U
+
+#define CCEDF_SCHEDULER_TASK_PRIORITY         ( configMAX_PRIORITIES - 2U )
+#define CCEDF_RELEASE_TASK_PRIORITY           ( configMAX_PRIORITIES - 3U )
+#define CCEDF_HIGHEST_DYNAMIC_PRIORITY        ( configMAX_PRIORITIES - 4U )
+#define CCEDF_WORKER_BASE_PRIORITY            1U
+
+#define CCEDF_WORKER_TASK_STACK_SIZE          ( configMINIMAL_STACK_SIZE * 4U )
+#define CCEDF_SCHEDULER_TASK_STACK_SIZE       ( configMINIMAL_STACK_SIZE * 3U )
+#define CCEDF_RELEASE_TASK_STACK_SIZE         ( configMINIMAL_STACK_SIZE * 3U )
+
+#ifndef CCEDF_DEMO_MAX_RELEASES
+    #define CCEDF_DEMO_MAX_RELEASES           0U
+#endif
+
+#define CCEDF_FREQ_50_PERCENT_PPM             500000UL
+#define CCEDF_FREQ_75_PERCENT_PPM             750000UL
+#define CCEDF_FREQ_100_PERCENT_PPM            1000000UL
+
+#endif /* CCEDF_APP_CONFIG_H */

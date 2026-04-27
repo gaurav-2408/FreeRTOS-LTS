@@ -135,13 +135,16 @@ void rm_scheduler(int hp) {
                 break;
             }
 
-            /* REINSERT */
-            insert_job(&rq, curr, 0);
-
+            /* PREEMPT ONLY IF READY QUEUE HEAD HAS A SHORTER PERIOD */
             Job *next = rq;
-            rq = rq->next;
 
-            if (next != curr) {
+            if (next != NULL &&
+                task_set[next->task_id - 1].period <
+                task_set[curr->task_id - 1].period) {
+                insert_job(&rq, curr, 0);
+
+                next = rq;
+                rq = rq->next;
 
                 involuntary_cs++;
                 preemptions_count++;

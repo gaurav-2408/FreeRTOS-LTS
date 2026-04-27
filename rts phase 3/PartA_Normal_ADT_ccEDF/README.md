@@ -1,0 +1,26 @@
+# Part A: Normal ADT ccEDF Implementation
+
+This is a standalone C implementation of cycle-conserving EDF for Phase 3 using the same input style as the earlier RTS scheduler work:
+
+```text
+<number of tasks>
+<phase> <period> <wcet> <relative deadline>
+...
+```
+
+`actual.txt` contains one row per task with the actual computation requirement of each invocation, measured at maximum frequency.
+
+The implementation follows the lecture PDF rule directly:
+
+- On release of `Ti`, set `Ui = Ci / Pi`.
+- On completion of `Ti`, set `Ui = actual_cycles_i / Pi`.
+- After each release or completion, choose the lowest available normalized frequency from `{ 0.50, 0.75, 1.00 }` such that `sum(Ui) <= f_i / f_max`.
+
+Build and run:
+
+```sh
+make -f ccedf.mk
+./ccedf_adt input.txt actual.txt ccedf_report.txt 16
+```
+
+The sample `input.txt` and `actual.txt` reproduce the ccEDF example from the PDF through 16 ms.

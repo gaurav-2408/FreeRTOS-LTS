@@ -10,6 +10,7 @@ This is a standalone C implementation of cycle-conserving EDF for Phase 3 using 
 
 `actual.txt` contains one row per task with the actual computation requirement of each invocation, measured at maximum frequency.
 Decimal values are accepted. If a row has fewer values than released jobs, later jobs fall back to that task's WCET.
+The report includes an energy estimate using `Pactive = Pmax * f^3`, with default `Pmax=1.0 W` and `Pidle=0.0 W`.
 
 The implementation follows the lecture PDF rule directly:
 

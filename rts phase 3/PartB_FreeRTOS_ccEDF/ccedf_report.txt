@@ -19,6 +19,12 @@ Summary:
   Preemptions: 0
   Deadline misses: 0
 
+Energy estimate:
+  Model: Pactive = Pmax * f^3, Pmax=1.000 W, Pidle=0.000 W
+  Active energy: 0.112687 J
+  Idle energy: 0.000000 J
+  Total energy: 0.112687 J
+
 Per-task timing:
   T1 jobs=35 completed=35
     Response min/avg/max: 1.333 4.933 6.667

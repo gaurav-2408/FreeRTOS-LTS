@@ -15,6 +15,7 @@ Both parts use the same task input format:
 
 `actual.txt` stores one row per task with the actual computation time of each invocation at maximum frequency.
 Decimal actual times are supported. If a task row has fewer entries than released jobs, later jobs use that task's WCET.
+Reports include an energy estimate using `Pactive = Pmax * f^3`, with default `Pmax=1.0 W` and `Pidle=0.0 W`.
 
 From the repository root, the helper runners support individual execution:
 

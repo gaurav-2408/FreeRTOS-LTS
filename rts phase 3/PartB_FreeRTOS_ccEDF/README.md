@@ -20,6 +20,7 @@ The demo reads the same input files used by Phase 3 Part A:
 `actual.txt` has one row per task, with actual computation requirements for successive invocations at maximum frequency.
 Decimal values are accepted. If a row has fewer values than released jobs, later jobs fall back to that task's WCET.
 The report is written to `ccedf_report.txt`.
+It includes an energy estimate using `Pactive = Pmax * f^3`, with default `Pmax=1.0 W` and `Pidle=0.0 W`.
 
 Build from this directory:
 

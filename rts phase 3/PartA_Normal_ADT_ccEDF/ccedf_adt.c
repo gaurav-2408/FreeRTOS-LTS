@@ -7,6 +7,14 @@
 #define CCEDF_EPSILON    0.000001
 #define CCEDF_INFINITY   1000000000000.0
 
+#ifndef CCEDF_MAX_POWER_WATTS
+    #define CCEDF_MAX_POWER_WATTS     1.0
+#endif
+
+#ifndef CCEDF_IDLE_POWER_WATTS
+    #define CCEDF_IDLE_POWER_WATTS    0.0
+#endif
+
 typedef struct CcedfJob
 {
     unsigned int task_index;
@@ -423,11 +431,42 @@ void Ccedf_WriteReport( const CcedfSystem_t * system,
                         FILE * out )
 {
     size_t index;
+    double active_energy_j = 0.0;
+    double idle_energy_j = 0.0;
+    double total_energy_j;
 
     if( ( system == NULL ) || ( result == NULL ) || ( out == NULL ) )
     {
         return;
     }
+
+    for( index = 0; index < result->execution_log_count; index++ )
+    {
+        const CcedfExecutionLog_t * log = &( result->execution_logs[ index ] );
+        double duration_ms = log->end_ms - log->start_ms;
+
+        if( duration_ms <= CCEDF_EPSILON )
+        {
+            continue;
+        }
+
+        if( log->task_id == 0U )
+        {
+            idle_energy_j += ( duration_ms / 1000.0 ) * CCEDF_IDLE_POWER_WATTS;
+        }
+        else
+        {
+            double frequency = log->frequency;
+
+            active_energy_j += ( duration_ms / 1000.0 ) *
+                               CCEDF_MAX_POWER_WATTS *
+                               frequency *
+                               frequency *
+                               frequency;
+        }
+    }
+
+    total_energy_j = active_energy_j + idle_energy_j;
 
     fprintf( out, "Cycle-conserving EDF (ccEDF) ADT simulation\n" );
     fprintf( out, "Rule used from lecture PDF:\n" );
@@ -473,6 +512,15 @@ void Ccedf_WriteReport( const CcedfSystem_t * system,
              result->involuntary_context_switches );
     fprintf( out, "  Preemptions: %u\n", result->preemptions );
     fprintf( out, "  Deadline misses: %u\n\n", result->deadline_misses );
+
+    fprintf( out, "Energy estimate:\n" );
+    fprintf( out,
+             "  Model: Pactive = Pmax * f^3, Pmax=%.3f W, Pidle=%.3f W\n",
+             CCEDF_MAX_POWER_WATTS,
+             CCEDF_IDLE_POWER_WATTS );
+    fprintf( out, "  Active energy: %.6f J\n", active_energy_j );
+    fprintf( out, "  Idle energy: %.6f J\n", idle_energy_j );
+    fprintf( out, "  Total energy: %.6f J\n\n", total_energy_j );
 
     fprintf( out, "Per-task timing:\n" );
 

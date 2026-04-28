@@ -22,7 +22,7 @@ ccedf_adt.o: ccedf_adt.c ccedf_adt.h
 	$(CC) $(CFLAGS) -c ccedf_adt.c
 
 run: $(TARGET)
-	./$(TARGET) input.txt actual.txt ccedf_report.txt 16
+	./$(TARGET) input.txt actual.txt ccedf_report.txt
 
 clean:
 	-$(CLEAN_CMD)

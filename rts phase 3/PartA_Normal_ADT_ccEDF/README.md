@@ -9,6 +9,7 @@ This is a standalone C implementation of cycle-conserving EDF for Phase 3 using 
 ```
 
 `actual.txt` contains one row per task with the actual computation requirement of each invocation, measured at maximum frequency.
+Decimal values are accepted. If a row has fewer values than released jobs, later jobs fall back to that task's WCET.
 
 The implementation follows the lecture PDF rule directly:
 
@@ -20,7 +21,7 @@ Build and run:
 
 ```sh
 make -f ccedf.mk
-./ccedf_adt input.txt actual.txt ccedf_report.txt 16
+./ccedf_adt input.txt actual.txt ccedf_report.txt
 ```
 
-The sample `input.txt` and `actual.txt` reproduce the ccEDF example from the PDF through 16 ms.
+By default, the simulator runs through the task-set hyperperiod. Pass a positive fourth argument to use a shorter horizon.

@@ -8,6 +8,7 @@ add_library(freertos_config INTERFACE)
 target_include_directories(freertos_config
     INTERFACE
     "."
+    "../PartA_Normal_ADT_ccEDF"
 )
 
 set(FREERTOS_HEAP "4" CACHE STRING "" FORCE)
@@ -24,7 +25,7 @@ add_subdirectory(${FREERTOS_KERNEL_PATH} FreeRTOS-Kernel)
 
 add_executable(${PROJECT_NAME}
     main.c
-    ccedf_scheduler.c
+    ../PartA_Normal_ADT_ccEDF/ccedf_adt.c
 )
 
 target_link_libraries(${PROJECT_NAME} freertos_kernel freertos_config)

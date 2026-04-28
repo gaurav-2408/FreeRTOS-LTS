@@ -58,13 +58,16 @@ int main( int argc,
         return 1;
     }
 
+    release_horizon_ms = CcedfSystem_HyperperiodMs( system );
+
     if( argc > 4 )
     {
-        release_horizon_ms = atof( argv[ 4 ] );
-    }
-    else
-    {
-        release_horizon_ms = CcedfSystem_HyperperiodMs( system );
+        double requested_horizon_ms = atof( argv[ 4 ] );
+
+        if( requested_horizon_ms > 0.0 )
+        {
+            release_horizon_ms = requested_horizon_ms;
+        }
     }
 
     if( release_horizon_ms <= 0.0 )
@@ -84,6 +87,12 @@ int main( int argc,
     }
 
     out = fopen( output_file, "w" );
+
+    if( out == NULL )
+    {
+        ( void ) remove( output_file );
+        out = fopen( output_file, "w" );
+    }
 
     if( out == NULL )
     {

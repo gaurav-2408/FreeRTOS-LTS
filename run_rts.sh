@@ -4,14 +4,14 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="${1:-help}"
 TARGET_LOWER="${TARGET,,}"
-HORIZON_MS="${2:-16}"
+HORIZON_MS="${2:-0}"
 RELEASES="${3:-9}"
 CC="${CC:-gcc}"
 
 case "$TARGET_LOWER" in
     partb|phase3-b|phase3-partb)
-        HORIZON_MS="16"
-        RELEASES="${2:-9}"
+        HORIZON_MS="${2:-0}"
+        RELEASES="0"
         ;;
 esac
 
@@ -49,6 +49,8 @@ run_phase3_parta() {
     pushd "$part_a" >/dev/null
 
     "$CC" -Wall -Wextra -std=c99 -o ccedf_adt.exe main.c ccedf_adt.c
+    rm -f ccedf_report.txt
+    sleep 0.2
     ./ccedf_adt.exe input.txt actual.txt ccedf_report.txt "$HORIZON_MS"
     echo "Part A report written to: $part_a/ccedf_report.txt"
 
@@ -57,6 +59,7 @@ run_phase3_parta() {
 
 run_phase3_partb() {
     local part_b="$ROOT/rts phase 3/PartB_FreeRTOS_ccEDF"
+    local part_a="$ROOT/rts phase 3/PartA_Normal_ADT_ccEDF"
     local kernel="$ROOT/FreeRTOS/FreeRTOS-Kernel"
     local output="ccedf_demo"
 
@@ -66,13 +69,14 @@ run_phase3_partb() {
     case "$(uname -s)" in
         MINGW*|MSYS*|CYGWIN*)
             output="ccedf_demo.exe"
-            "$CC" -std=gnu99 -Wall -Wextra -DCCEDF_DEMO_MAX_RELEASES="$RELEASES" \
+            "$CC" -std=gnu99 -Wall -Wextra -DCCEDF_SIM_HORIZON_MS="$HORIZON_MS" \
                 -I. \
+                -I"$part_a" \
                 -I"$kernel/include" \
                 -I"$kernel/portable/MSVC-MingW" \
                 -o "$output" \
                 main.c \
-                ccedf_scheduler.c \
+                "$part_a/ccedf_adt.c" \
                 "$kernel/croutine.c" \
                 "$kernel/event_groups.c" \
                 "$kernel/list.c" \
@@ -86,14 +90,15 @@ run_phase3_partb() {
                 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
             ;;
         *)
-            "$CC" -std=gnu99 -Wall -Wextra -DCCEDF_DEMO_MAX_RELEASES="$RELEASES" \
+            "$CC" -std=gnu99 -Wall -Wextra -DCCEDF_SIM_HORIZON_MS="$HORIZON_MS" \
                 -I. \
+                -I"$part_a" \
                 -I"$kernel/include" \
                 -I"$kernel/portable/ThirdParty/GCC/Posix" \
                 -I"$kernel/portable/ThirdParty/GCC/Posix/utils" \
                 -o "$output" \
                 main.c \
-                ccedf_scheduler.c \
+                "$part_a/ccedf_adt.c" \
                 "$kernel/croutine.c" \
                 "$kernel/event_groups.c" \
                 "$kernel/list.c" \
@@ -108,7 +113,10 @@ run_phase3_partb() {
             ;;
     esac
 
+    rm -f ccedf_report.txt
+    sleep 0.2
     "./$output"
+    echo "Part B report written to: $part_b/ccedf_report.txt"
 
     popd >/dev/null
 }
@@ -117,9 +125,9 @@ show_usage() {
     cat <<USAGE
 Usage:
   ./run_rts.sh phase2
-  ./run_rts.sh phase3-parta [horizon_ms]
-  ./run_rts.sh phase3-partb [releases]
-  ./run_rts.sh all [horizon_ms] [releases]
+  ./run_rts.sh phase3-parta [horizon_ms, 0=hyperperiod]
+  ./run_rts.sh phase3-partb [horizon_ms, 0=hyperperiod]
+  ./run_rts.sh all [horizon_ms, 0=hyperperiod] [releases]
 
 Aliases:
   parta, phase3-a, phase3-parta

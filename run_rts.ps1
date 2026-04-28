@@ -1,6 +1,6 @@
 param(
     [string] $Target = "help",
-    [int] $HorizonMs = 16,
+    [double] $HorizonMs = 0,
     [int] $Releases = 9
 )
 
@@ -106,6 +106,8 @@ function Run-Phase3PartA {
             "ccedf_adt.c"
         )
 
+        cmd /c "del /f /q ccedf_report.txt 2>nul"
+        Start-Sleep -Milliseconds 200
         Invoke-Program ".\ccedf_adt.exe" @(
             "input.txt",
             "actual.txt",
@@ -121,26 +123,28 @@ function Run-Phase3PartA {
 
 function Run-Phase3PartB {
     $partB = Join-Path $Root "rts phase 3\PartB_FreeRTOS_ccEDF"
+    $partA = Join-Path $Root "rts phase 3\PartA_Normal_ADT_ccEDF"
     $kernel = Join-Path $Root "FreeRTOS\FreeRTOS-Kernel"
 
     Write-Host "== RTS Phase 3 Part B: FreeRTOS ccEDF =="
     Enter-Directory $partB
 
     try {
-        $demoLimit = "-DCCEDF_DEMO_MAX_RELEASES=$Releases"
+        $simHorizon = "-DCCEDF_SIM_HORIZON_MS=$HorizonMs"
 
         Invoke-Gcc @(
             "-std=gnu99",
             "-Wall",
             "-Wextra",
-            $demoLimit,
+            $simHorizon,
             "-I.",
+            "-I$partA",
             "-I$kernel\include",
             "-I$kernel\portable\MSVC-MingW",
             "-o",
             "ccedf_demo.exe",
             "main.c",
-            "ccedf_scheduler.c",
+            "$partA\ccedf_adt.c",
             "$kernel\croutine.c",
             "$kernel\event_groups.c",
             "$kernel\list.c",
@@ -163,7 +167,10 @@ function Run-Phase3PartB {
             "-ladvapi32"
         )
 
+        cmd /c "del /f /q ccedf_report.txt 2>nul"
+        Start-Sleep -Milliseconds 200
         Invoke-Program ".\ccedf_demo.exe"
+        Write-Host "Part B report written to: $partB\ccedf_report.txt"
     }
     finally {
         Pop-Location
@@ -173,9 +180,11 @@ function Run-Phase3PartB {
 function Show-Usage {
     Write-Host "Usage:"
     Write-Host "  .\run_rts.ps1 phase2"
-    Write-Host "  .\run_rts.ps1 phase3-parta [-HorizonMs 16]"
-    Write-Host "  .\run_rts.ps1 phase3-partb [-Releases 9]"
-    Write-Host "  .\run_rts.ps1 all [-HorizonMs 16] [-Releases 9]"
+    Write-Host "  .\run_rts.ps1 phase3-parta [-HorizonMs 0]"
+    Write-Host "  .\run_rts.ps1 phase3-partb [-HorizonMs 0]"
+    Write-Host "  .\run_rts.ps1 all [-HorizonMs 0]"
+    Write-Host ""
+    Write-Host "Use HorizonMs 0 to simulate through the task-set hyperperiod."
     Write-Host ""
     Write-Host "Aliases:"
     Write-Host "  parta, phase3-a, phase3-parta"

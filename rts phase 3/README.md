@@ -14,6 +14,7 @@ Both parts use the same task input format:
 ```
 
 `actual.txt` stores one row per task with the actual computation time of each invocation at maximum frequency.
+Decimal actual times are supported. If a task row has fewer entries than released jobs, later jobs use that task's WCET.
 
 From the repository root, the helper runners support individual execution:
 
@@ -24,6 +25,8 @@ From the repository root, the helper runners support individual execution:
 ```
 
 `run_rts.sh` uses the FreeRTOS POSIX port on WSL/Linux and the MSVC-MingW port on Windows Git Bash/MSYS.
+The default horizon is `0`, which means both Part A and Part B simulate through the task-set hyperperiod.
+Use the same positive horizon for Part A and Part B if you want byte-for-byte identical shorter reports.
 
 On Windows PowerShell:
 

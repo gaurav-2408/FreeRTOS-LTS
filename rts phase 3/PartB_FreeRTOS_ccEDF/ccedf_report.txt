@@ -1,0 +1,294 @@
+Cycle-conserving EDF (ccEDF) ADT simulation
+Rule used from lecture PDF:
+  release(Ti): Ui = Ci/Pi, then choose the lowest frequency covering sum(Ui)
+  completion(Ti): Ui = actual_cycles_i/Pi, then choose the lowest frequency covering sum(Ui)
+
+Task set:
+  T1: phase=0.000 period=8.000 wcet=3.000 deadline=8.000
+  T2: phase=0.000 period=10.000 wcet=3.000 deadline=10.000
+  T3: phase=0.000 period=14.000 wcet=1.000 deadline=14.000
+
+Available normalized frequencies: 0.50 0.75 1.00
+
+Summary:
+  Simulated until: 280.000 ms
+  Busy time: 271.333 ms
+  Idle time: 8.667 ms
+  CPU utilization over simulated interval: 0.969
+  Context switches: 65 (voluntary=65 involuntary=0)
+  Preemptions: 0
+  Deadline misses: 0
+
+Per-task timing:
+  T1 jobs=35 completed=35
+    Response min/avg/max: 1.333 4.933 6.667
+    Waiting min/avg/max: -0.000 1.048 2.667
+    Lateness min/avg/max: -6.667 -3.067 -1.333
+  T2 jobs=28 completed=28
+    Response min/avg/max: 2.000 5.833 8.000
+    Waiting min/avg/max: 0.000 2.000 4.000
+    Lateness min/avg/max: -8.000 -4.167 -2.000
+  T3 jobs=20 completed=20
+    Response min/avg/max: 1.333 6.767 10.667
+    Waiting min/avg/max: 0.000 5.367 9.333
+    Lateness min/avg/max: -12.667 -7.233 -3.333
+
+Frequency recalculations:
+  t=   0.000 initial    sumU=0.000 -> f=0.50
+  t=   0.000 release    T1 J1 sumU=0.375 -> f=0.50
+  t=   0.000 release    T2 J1 sumU=0.675 -> f=0.75
+  t=   0.000 release    T3 J1 sumU=0.746 -> f=0.75
+  t=   2.667 completion T1 J1 sumU=0.621 -> f=0.75
+  t=   4.000 completion T2 J1 sumU=0.421 -> f=0.50
+  t=   6.000 completion T3 J1 sumU=0.421 -> f=0.50
+  t=   8.000 release    T1 J2 sumU=0.546 -> f=0.75
+  t=   9.333 completion T1 J2 sumU=0.296 -> f=0.50
+  t=  10.000 release    T2 J2 sumU=0.496 -> f=0.50
+  t=  12.000 completion T2 J2 sumU=0.296 -> f=0.50
+  t=  14.000 release    T3 J2 sumU=0.296 -> f=0.50
+  t=  16.000 completion T3 J2 sumU=0.296 -> f=0.50
+  t=  16.000 release    T1 J3 sumU=0.546 -> f=0.75
+  t=  20.000 completion T1 J3 sumU=0.546 -> f=0.75
+  t=  20.000 release    T2 J3 sumU=0.746 -> f=0.75
+  t=  24.000 completion T2 J3 sumU=0.746 -> f=0.75
+  t=  24.000 release    T1 J4 sumU=0.746 -> f=0.75
+  t=  28.000 completion T1 J4 sumU=0.746 -> f=0.75
+  t=  28.000 release    T3 J3 sumU=0.746 -> f=0.75
+  t=  29.333 completion T3 J3 sumU=0.746 -> f=0.75
+  t=  30.000 release    T2 J4 sumU=0.746 -> f=0.75
+  t=  32.000 release    T1 J5 sumU=0.746 -> f=0.75
+  t=  34.000 completion T2 J4 sumU=0.746 -> f=0.75
+  t=  38.000 completion T1 J5 sumU=0.746 -> f=0.75
+  t=  40.000 release    T1 J6 sumU=0.746 -> f=0.75
+  t=  40.000 release    T2 J5 sumU=0.746 -> f=0.75
+  t=  42.000 release    T3 J4 sumU=0.746 -> f=0.75
+  t=  44.000 completion T1 J6 sumU=0.746 -> f=0.75
+  t=  48.000 completion T2 J5 sumU=0.746 -> f=0.75
+  t=  48.000 release    T1 J7 sumU=0.746 -> f=0.75
+  t=  49.333 completion T3 J4 sumU=0.746 -> f=0.75
+  t=  50.000 release    T2 J6 sumU=0.746 -> f=0.75
+  t=  53.333 completion T1 J7 sumU=0.746 -> f=0.75
+  t=  56.000 release    T1 J8 sumU=0.746 -> f=0.75
+  t=  56.000 release    T3 J5 sumU=0.746 -> f=0.75
+  t=  57.333 completion T2 J6 sumU=0.746 -> f=0.75
+  t=  60.000 release    T2 J7 sumU=0.746 -> f=0.75
+  t=  61.333 completion T1 J8 sumU=0.746 -> f=0.75
+  t=  62.667 completion T3 J5 sumU=0.746 -> f=0.75
+  t=  64.000 release    T1 J9 sumU=0.746 -> f=0.75
+  t=  66.667 completion T2 J7 sumU=0.746 -> f=0.75
+  t=  70.000 release    T2 J8 sumU=0.746 -> f=0.75
+  t=  70.000 release    T3 J6 sumU=0.746 -> f=0.75
+  t=  70.667 completion T1 J9 sumU=0.746 -> f=0.75
+  t=  72.000 release    T1 J10 sumU=0.746 -> f=0.75
+  t=  74.667 completion T2 J8 sumU=0.746 -> f=0.75
+  t=  78.667 completion T1 J10 sumU=0.746 -> f=0.75
+  t=  80.000 completion T3 J6 sumU=0.746 -> f=0.75
+  t=  80.000 release    T1 J11 sumU=0.746 -> f=0.75
+  t=  80.000 release    T2 J9 sumU=0.746 -> f=0.75
+  t=  84.000 completion T1 J11 sumU=0.746 -> f=0.75
+  t=  84.000 release    T3 J7 sumU=0.746 -> f=0.75
+  t=  88.000 completion T2 J9 sumU=0.746 -> f=0.75
+  t=  88.000 release    T1 J12 sumU=0.746 -> f=0.75
+  t=  90.000 release    T2 J10 sumU=0.746 -> f=0.75
+  t=  92.000 completion T1 J12 sumU=0.746 -> f=0.75
+  t=  93.333 completion T3 J7 sumU=0.746 -> f=0.75
+  t=  96.000 release    T1 J13 sumU=0.746 -> f=0.75
+  t=  97.333 completion T2 J10 sumU=0.746 -> f=0.75
+  t=  98.000 release    T3 J8 sumU=0.746 -> f=0.75
+  t= 100.000 release    T2 J11 sumU=0.746 -> f=0.75
+  t= 101.333 completion T1 J13 sumU=0.746 -> f=0.75
+  t= 104.000 release    T1 J14 sumU=0.746 -> f=0.75
+  t= 105.333 completion T2 J11 sumU=0.746 -> f=0.75
+  t= 106.667 completion T3 J8 sumU=0.746 -> f=0.75
+  t= 110.000 release    T2 J12 sumU=0.746 -> f=0.75
+  t= 110.667 completion T1 J14 sumU=0.746 -> f=0.75
+  t= 112.000 release    T1 J15 sumU=0.746 -> f=0.75
+  t= 112.000 release    T3 J9 sumU=0.746 -> f=0.75
+  t= 114.667 completion T2 J12 sumU=0.746 -> f=0.75
+  t= 118.667 completion T1 J15 sumU=0.746 -> f=0.75
+  t= 120.000 completion T3 J9 sumU=0.746 -> f=0.75
+  t= 120.000 release    T1 J16 sumU=0.746 -> f=0.75
+  t= 120.000 release    T2 J13 sumU=0.746 -> f=0.75
+  t= 124.000 completion T1 J16 sumU=0.746 -> f=0.75
+  t= 126.000 release    T3 J10 sumU=0.746 -> f=0.75
+  t= 128.000 completion T2 J13 sumU=0.746 -> f=0.75
+  t= 128.000 release    T1 J17 sumU=0.746 -> f=0.75
+  t= 130.000 release    T2 J14 sumU=0.746 -> f=0.75
+  t= 132.000 completion T1 J17 sumU=0.746 -> f=0.75
+  t= 133.333 completion T3 J10 sumU=0.746 -> f=0.75
+  t= 136.000 release    T1 J18 sumU=0.746 -> f=0.75
+  t= 137.333 completion T2 J14 sumU=0.746 -> f=0.75
+  t= 140.000 release    T2 J15 sumU=0.746 -> f=0.75
+  t= 140.000 release    T3 J11 sumU=0.746 -> f=0.75
+  t= 141.333 completion T1 J18 sumU=0.746 -> f=0.75
+  t= 144.000 release    T1 J19 sumU=0.746 -> f=0.75
+  t= 145.333 completion T2 J15 sumU=0.746 -> f=0.75
+  t= 149.333 completion T1 J19 sumU=0.746 -> f=0.75
+  t= 150.000 release    T2 J16 sumU=0.746 -> f=0.75
+  t= 150.667 completion T3 J11 sumU=0.746 -> f=0.75
+  t= 152.000 release    T1 J20 sumU=0.746 -> f=0.75
+  t= 154.000 release    T3 J12 sumU=0.746 -> f=0.75
+  t= 154.667 completion T2 J16 sumU=0.746 -> f=0.75
+  t= 158.667 completion T1 J20 sumU=0.746 -> f=0.75
+  t= 160.000 completion T3 J12 sumU=0.746 -> f=0.75
+  t= 160.000 release    T1 J21 sumU=0.746 -> f=0.75
+  t= 160.000 release    T2 J17 sumU=0.746 -> f=0.75
+  t= 164.000 completion T1 J21 sumU=0.746 -> f=0.75
+  t= 168.000 completion T2 J17 sumU=0.746 -> f=0.75
+  t= 168.000 release    T1 J22 sumU=0.746 -> f=0.75
+  t= 168.000 release    T3 J13 sumU=0.746 -> f=0.75
+  t= 170.000 release    T2 J18 sumU=0.746 -> f=0.75
+  t= 172.000 completion T1 J22 sumU=0.746 -> f=0.75
+  t= 176.000 completion T2 J18 sumU=0.746 -> f=0.75
+  t= 176.000 release    T1 J23 sumU=0.746 -> f=0.75
+  t= 177.333 completion T3 J13 sumU=0.746 -> f=0.75
+  t= 180.000 release    T2 J19 sumU=0.746 -> f=0.75
+  t= 181.333 completion T1 J23 sumU=0.746 -> f=0.75
+  t= 182.000 release    T3 J14 sumU=0.746 -> f=0.75
+  t= 184.000 release    T1 J24 sumU=0.746 -> f=0.75
+  t= 185.333 completion T2 J19 sumU=0.746 -> f=0.75
+  t= 189.333 completion T1 J24 sumU=0.746 -> f=0.75
+  t= 190.000 release    T2 J20 sumU=0.746 -> f=0.75
+  t= 190.667 completion T3 J14 sumU=0.746 -> f=0.75
+  t= 192.000 release    T1 J25 sumU=0.746 -> f=0.75
+  t= 194.667 completion T2 J20 sumU=0.746 -> f=0.75
+  t= 196.000 release    T3 J15 sumU=0.746 -> f=0.75
+  t= 198.667 completion T1 J25 sumU=0.746 -> f=0.75
+  t= 200.000 completion T3 J15 sumU=0.746 -> f=0.75
+  t= 200.000 release    T1 J26 sumU=0.746 -> f=0.75
+  t= 200.000 release    T2 J21 sumU=0.746 -> f=0.75
+  t= 204.000 completion T1 J26 sumU=0.746 -> f=0.75
+  t= 208.000 completion T2 J21 sumU=0.746 -> f=0.75
+  t= 208.000 release    T1 J27 sumU=0.746 -> f=0.75
+  t= 210.000 release    T2 J22 sumU=0.746 -> f=0.75
+  t= 210.000 release    T3 J16 sumU=0.746 -> f=0.75
+  t= 212.000 completion T1 J27 sumU=0.746 -> f=0.75
+  t= 216.000 completion T2 J22 sumU=0.746 -> f=0.75
+  t= 216.000 release    T1 J28 sumU=0.746 -> f=0.75
+  t= 217.333 completion T3 J16 sumU=0.746 -> f=0.75
+  t= 220.000 release    T2 J23 sumU=0.746 -> f=0.75
+  t= 221.333 completion T1 J28 sumU=0.746 -> f=0.75
+  t= 224.000 release    T1 J29 sumU=0.746 -> f=0.75
+  t= 224.000 release    T3 J17 sumU=0.746 -> f=0.75
+  t= 225.333 completion T2 J23 sumU=0.746 -> f=0.75
+  t= 229.333 completion T1 J29 sumU=0.746 -> f=0.75
+  t= 230.000 release    T2 J24 sumU=0.746 -> f=0.75
+  t= 230.667 completion T3 J17 sumU=0.746 -> f=0.75
+  t= 232.000 release    T1 J30 sumU=0.746 -> f=0.75
+  t= 234.667 completion T2 J24 sumU=0.746 -> f=0.75
+  t= 238.000 release    T3 J18 sumU=0.746 -> f=0.75
+  t= 238.667 completion T1 J30 sumU=0.746 -> f=0.75
+  t= 240.000 completion T3 J18 sumU=0.746 -> f=0.75
+  t= 240.000 release    T1 J31 sumU=0.746 -> f=0.75
+  t= 240.000 release    T2 J25 sumU=0.746 -> f=0.75
+  t= 244.000 completion T1 J31 sumU=0.746 -> f=0.75
+  t= 248.000 completion T2 J25 sumU=0.746 -> f=0.75
+  t= 248.000 release    T1 J32 sumU=0.746 -> f=0.75
+  t= 250.000 release    T2 J26 sumU=0.746 -> f=0.75
+  t= 252.000 completion T1 J32 sumU=0.746 -> f=0.75
+  t= 252.000 release    T3 J19 sumU=0.746 -> f=0.75
+  t= 256.000 completion T2 J26 sumU=0.746 -> f=0.75
+  t= 256.000 release    T1 J33 sumU=0.746 -> f=0.75
+  t= 260.000 completion T1 J33 sumU=0.746 -> f=0.75
+  t= 260.000 release    T2 J27 sumU=0.746 -> f=0.75
+  t= 261.333 completion T3 J19 sumU=0.746 -> f=0.75
+  t= 264.000 release    T1 J34 sumU=0.746 -> f=0.75
+  t= 265.333 completion T2 J27 sumU=0.746 -> f=0.75
+  t= 266.000 release    T3 J20 sumU=0.746 -> f=0.75
+  t= 269.333 completion T1 J34 sumU=0.746 -> f=0.75
+  t= 270.000 release    T2 J28 sumU=0.746 -> f=0.75
+  t= 270.667 completion T3 J20 sumU=0.746 -> f=0.75
+  t= 272.000 release    T1 J35 sumU=0.746 -> f=0.75
+  t= 274.667 completion T2 J28 sumU=0.746 -> f=0.75
+  t= 278.667 completion T1 J35 sumU=0.746 -> f=0.75
+
+Schedule:
+  T1 J1 @ f=0.75: 0.000 - 2.667
+  T2 J1 @ f=0.75: 2.667 - 4.000
+  T3 J1 @ f=0.50: 4.000 - 6.000
+  Idle: 6.000 - 8.000
+  T1 J2 @ f=0.75: 8.000 - 9.333
+  Idle: 9.333 - 10.000
+  T2 J2 @ f=0.50: 10.000 - 12.000
+  Idle: 12.000 - 14.000
+  T3 J2 @ f=0.50: 14.000 - 16.000
+  T1 J3 @ f=0.75: 16.000 - 20.000
+  T2 J3 @ f=0.75: 20.000 - 24.000
+  T1 J4 @ f=0.75: 24.000 - 28.000
+  T3 J3 @ f=0.75: 28.000 - 29.333
+  Idle: 29.333 - 30.000
+  T2 J4 @ f=0.75: 30.000 - 34.000
+  T1 J5 @ f=0.75: 34.000 - 38.000
+  Idle: 38.000 - 40.000
+  T1 J6 @ f=0.75: 40.000 - 44.000
+  T2 J5 @ f=0.75: 44.000 - 48.000
+  T3 J4 @ f=0.75: 48.000 - 49.333
+  T1 J7 @ f=0.75: 49.333 - 53.333
+  T2 J6 @ f=0.75: 53.333 - 57.333
+  T1 J8 @ f=0.75: 57.333 - 61.333
+  T3 J5 @ f=0.75: 61.333 - 62.667
+  T2 J7 @ f=0.75: 62.667 - 66.667
+  T1 J9 @ f=0.75: 66.667 - 70.667
+  T2 J8 @ f=0.75: 70.667 - 74.667
+  T1 J10 @ f=0.75: 74.667 - 78.667
+  T3 J6 @ f=0.75: 78.667 - 80.000
+  T1 J11 @ f=0.75: 80.000 - 84.000
+  T2 J9 @ f=0.75: 84.000 - 88.000
+  T1 J12 @ f=0.75: 88.000 - 92.000
+  T3 J7 @ f=0.75: 92.000 - 93.333
+  T2 J10 @ f=0.75: 93.333 - 97.333
+  T1 J13 @ f=0.75: 97.333 - 101.333
+  T2 J11 @ f=0.75: 101.333 - 105.333
+  T3 J8 @ f=0.75: 105.333 - 106.667
+  T1 J14 @ f=0.75: 106.667 - 110.667
+  T2 J12 @ f=0.75: 110.667 - 114.667
+  T1 J15 @ f=0.75: 114.667 - 118.667
+  T3 J9 @ f=0.75: 118.667 - 120.000
+  T1 J16 @ f=0.75: 120.000 - 124.000
+  T2 J13 @ f=0.75: 124.000 - 128.000
+  T1 J17 @ f=0.75: 128.000 - 132.000
+  T3 J10 @ f=0.75: 132.000 - 133.333
+  T2 J14 @ f=0.75: 133.333 - 137.333
+  T1 J18 @ f=0.75: 137.333 - 141.333
+  T2 J15 @ f=0.75: 141.333 - 145.333
+  T1 J19 @ f=0.75: 145.333 - 149.333
+  T3 J11 @ f=0.75: 149.333 - 150.667
+  T2 J16 @ f=0.75: 150.667 - 154.667
+  T1 J20 @ f=0.75: 154.667 - 158.667
+  T3 J12 @ f=0.75: 158.667 - 160.000
+  T1 J21 @ f=0.75: 160.000 - 164.000
+  T2 J17 @ f=0.75: 164.000 - 168.000
+  T1 J22 @ f=0.75: 168.000 - 172.000
+  T2 J18 @ f=0.75: 172.000 - 176.000
+  T3 J13 @ f=0.75: 176.000 - 177.333
+  T1 J23 @ f=0.75: 177.333 - 181.333
+  T2 J19 @ f=0.75: 181.333 - 185.333
+  T1 J24 @ f=0.75: 185.333 - 189.333
+  T3 J14 @ f=0.75: 189.333 - 190.667
+  T2 J20 @ f=0.75: 190.667 - 194.667
+  T1 J25 @ f=0.75: 194.667 - 198.667
+  T3 J15 @ f=0.75: 198.667 - 200.000
+  T1 J26 @ f=0.75: 200.000 - 204.000
+  T2 J21 @ f=0.75: 204.000 - 208.000
+  T1 J27 @ f=0.75: 208.000 - 212.000
+  T2 J22 @ f=0.75: 212.000 - 216.000
+  T3 J16 @ f=0.75: 216.000 - 217.333
+  T1 J28 @ f=0.75: 217.333 - 221.333
+  T2 J23 @ f=0.75: 221.333 - 225.333
+  T1 J29 @ f=0.75: 225.333 - 229.333
+  T3 J17 @ f=0.75: 229.333 - 230.667
+  T2 J24 @ f=0.75: 230.667 - 234.667
+  T1 J30 @ f=0.75: 234.667 - 238.667
+  T3 J18 @ f=0.75: 238.667 - 240.000
+  T1 J31 @ f=0.75: 240.000 - 244.000
+  T2 J25 @ f=0.75: 244.000 - 248.000
+  T1 J32 @ f=0.75: 248.000 - 252.000
+  T2 J26 @ f=0.75: 252.000 - 256.000
+  T1 J33 @ f=0.75: 256.000 - 260.000
+  T3 J19 @ f=0.75: 260.000 - 261.333
+  T2 J27 @ f=0.75: 261.333 - 265.333
+  T1 J34 @ f=0.75: 265.333 - 269.333
+  T3 J20 @ f=0.75: 269.333 - 270.667
+  T2 J28 @ f=0.75: 270.667 - 274.667
+  T1 J35 @ f=0.75: 274.667 - 278.667
+  Idle: 278.667 - 280.000

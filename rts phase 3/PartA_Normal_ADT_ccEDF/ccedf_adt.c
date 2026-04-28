@@ -265,6 +265,18 @@ int Ccedf_Run( const CcedfSystem_t * system,
 
             if( next_release_ms >= CCEDF_INFINITY )
             {
+                if( now_ms < ( release_horizon_ms - CCEDF_EPSILON ) )
+                {
+                    prvAppendExecutionLog( result,
+                                           now_ms,
+                                           release_horizon_ms,
+                                           0U,
+                                           0U,
+                                           0.0 );
+                    result->idle_time_ms += ( release_horizon_ms - now_ms );
+                    now_ms = release_horizon_ms;
+                }
+
                 break;
             }
 

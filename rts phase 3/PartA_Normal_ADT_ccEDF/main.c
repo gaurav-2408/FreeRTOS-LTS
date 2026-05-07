@@ -2,6 +2,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
+static const char * prvFindOptionalFrequencyFile( const char * pcExplicitPath );
 
 int main( int argc,
           char ** argv )
@@ -9,6 +12,7 @@ int main( int argc,
     const char * task_file = "input.txt";
     const char * actual_file = "actual.txt";
     const char * output_file = "ccedf_report.txt";
+    const char * frequency_file = NULL;
     double release_horizon_ms;
     CcedfSystem_t * system;
     CcedfRunResult_t * result;
@@ -70,6 +74,24 @@ int main( int argc,
         }
     }
 
+    if( argc > 5 )
+    {
+        frequency_file = argv[ 5 ];
+    }
+
+    frequency_file = prvFindOptionalFrequencyFile( frequency_file );
+
+    if( frequency_file != NULL )
+    {
+        if( CcedfSystem_LoadFrequencies( system, frequency_file ) == 0 )
+        {
+            fprintf( stderr, "Unable to load frequency file: %s\n", frequency_file );
+            free( system );
+            free( result );
+            return 1;
+        }
+    }
+
     if( release_horizon_ms <= 0.0 )
     {
         fprintf( stderr, "Invalid release horizon.\n" );
@@ -111,4 +133,24 @@ int main( int argc,
     free( result );
 
     return 0;
+}
+
+static const char * prvFindOptionalFrequencyFile( const char * pcExplicitPath )
+{
+    if( pcExplicitPath != NULL )
+    {
+        return pcExplicitPath;
+    }
+
+    {
+        FILE * pxFile = fopen( "frequencies.txt", "r" );
+
+        if( pxFile != NULL )
+        {
+            fclose( pxFile );
+            return "frequencies.txt";
+        }
+    }
+
+    return NULL;
 }

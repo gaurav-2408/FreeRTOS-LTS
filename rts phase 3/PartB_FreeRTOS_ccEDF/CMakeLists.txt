@@ -25,6 +25,7 @@ add_subdirectory(${FREERTOS_KERNEL_PATH} FreeRTOS-Kernel)
 
 add_executable(${PROJECT_NAME}
     main.c
+    ccedf_freertos.c
     ../PartA_Normal_ADT_ccEDF/ccedf_adt.c
 )
 

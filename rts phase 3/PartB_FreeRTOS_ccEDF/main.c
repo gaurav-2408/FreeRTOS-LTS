@@ -5,39 +5,16 @@
 #include <stdlib.h>
 
 #include "ccedf_adt.h"
+#include "ccedf_freertos.h"
 
 #ifndef CCEDF_SIM_HORIZON_MS
     #define CCEDF_SIM_HORIZON_MS    0
 #endif
 
-#define CCEDF_SIM_TASK_STACK_SIZE    ( configMINIMAL_STACK_SIZE * 4U )
-#define CCEDF_SIM_TASK_PRIORITY      ( configMAX_PRIORITIES - 1U )
-
-static void prvCcedfSimulationTask( void * pvParameters );
 static const char * prvFindReadableFile( const char * const * ppcPaths );
-static FILE * prvOpenReportFile( const char * pcReportPath );
 
-static StaticTask_t xSimulationTaskBuffer;
-static StackType_t xSimulationTaskStack[ CCEDF_SIM_TASK_STACK_SIZE ];
-
-int main( void )
-{
-    configASSERT( xTaskCreateStatic( prvCcedfSimulationTask,
-                                     "ccedf-sim",
-                                     CCEDF_SIM_TASK_STACK_SIZE,
-                                     NULL,
-                                     CCEDF_SIM_TASK_PRIORITY,
-                                     &( xSimulationTaskStack[ 0 ] ),
-                                     &( xSimulationTaskBuffer ) ) != NULL );
-
-    vTaskStartScheduler();
-
-    for( ; ; )
-    {
-    }
-}
-
-static void prvCcedfSimulationTask( void * pvParameters )
+int main( int argc,
+          char ** argv )
 {
     static const char * const pcTaskInputPaths[] =
     {
@@ -53,22 +30,30 @@ static void prvCcedfSimulationTask( void * pvParameters )
         "../PartA_Normal_ADT_ccEDF/actual.txt",
         NULL
     };
+    static const char * const pcFrequencyPaths[] =
+    {
+        "frequencies.txt",
+        "../frequencies.txt",
+        "../PartA_Normal_ADT_ccEDF/frequencies.txt",
+        NULL
+    };
     const char * pcTaskInput;
     const char * pcActualInput;
+    const char * pcFrequencies;
+    const char * pcReportPath = "ccedf_report.txt";
     CcedfSystem_t * pxSystem;
     CcedfRunResult_t * pxResult;
-    FILE * pxReport;
+    CcedfFreeRTOSRunConfig_t xRunConfig;
     double dHorizonMs;
-
-    ( void ) pvParameters;
 
     pcTaskInput = prvFindReadableFile( pcTaskInputPaths );
     pcActualInput = prvFindReadableFile( pcActualInputPaths );
+    pcFrequencies = prvFindReadableFile( pcFrequencyPaths );
 
     if( ( pcTaskInput == NULL ) || ( pcActualInput == NULL ) )
     {
         ( void ) fprintf( stderr, "Unable to find input.txt or actual.txt for ccEDF.\n" );
-        exit( 1 );
+        return 1;
     }
 
     pxSystem = ( CcedfSystem_t * ) calloc( 1U, sizeof( CcedfSystem_t ) );
@@ -76,10 +61,10 @@ static void prvCcedfSimulationTask( void * pvParameters )
 
     if( ( pxSystem == NULL ) || ( pxResult == NULL ) )
     {
-        ( void ) fprintf( stderr, "Unable to allocate ccEDF simulation state.\n" );
+        ( void ) fprintf( stderr, "Unable to allocate ccEDF runtime state.\n" );
         free( pxSystem );
         free( pxResult );
-        exit( 1 );
+        return 1;
     }
 
     CcedfSystem_Init( pxSystem );
@@ -89,7 +74,7 @@ static void prvCcedfSimulationTask( void * pvParameters )
         ( void ) fprintf( stderr, "Unable to load task input file: %s\n", pcTaskInput );
         free( pxSystem );
         free( pxResult );
-        exit( 1 );
+        return 1;
     }
 
     if( CcedfSystem_LoadActualExecutions( pxSystem, pcActualInput ) == 0 )
@@ -97,45 +82,68 @@ static void prvCcedfSimulationTask( void * pvParameters )
         ( void ) fprintf( stderr, "Unable to load actual execution file: %s\n", pcActualInput );
         free( pxSystem );
         free( pxResult );
-        exit( 1 );
+        return 1;
     }
 
-    if( CCEDF_SIM_HORIZON_MS > 0 )
+    if( pcFrequencies != NULL )
+    {
+        if( CcedfSystem_LoadFrequencies( pxSystem, pcFrequencies ) == 0 )
+        {
+            ( void ) fprintf( stderr, "Unable to load frequency file: %s\n", pcFrequencies );
+            free( pxSystem );
+            free( pxResult );
+            return 1;
+        }
+    }
+
+    dHorizonMs = CcedfSystem_HyperperiodMs( pxSystem );
+
+    if( argc > 1 )
+    {
+        double dRequestedHorizonMs = atof( argv[ 1 ] );
+
+        if( dRequestedHorizonMs > 0.0 )
+        {
+            dHorizonMs = dRequestedHorizonMs;
+        }
+    }
+    else if( CCEDF_SIM_HORIZON_MS > 0 )
     {
         dHorizonMs = ( double ) CCEDF_SIM_HORIZON_MS;
     }
-    else
+
+    if( argc > 2 )
     {
-        dHorizonMs = CcedfSystem_HyperperiodMs( pxSystem );
+        pcReportPath = argv[ 2 ];
     }
 
-    if( Ccedf_Run( pxSystem, dHorizonMs, pxResult ) == 0 )
+    if( dHorizonMs <= 0.0 )
     {
-        ( void ) fprintf( stderr, "ccEDF simulation failed.\n" );
+        ( void ) fprintf( stderr, "Invalid ccEDF release horizon.\n" );
         free( pxSystem );
         free( pxResult );
-        exit( 1 );
+        return 1;
     }
 
-    pxReport = prvOpenReportFile( "ccedf_report.txt" );
+    xRunConfig.pxSystem = pxSystem;
+    xRunConfig.pxResult = pxResult;
+    xRunConfig.dReleaseHorizonMs = dHorizonMs;
+    xRunConfig.pcReportPath = pcReportPath;
 
-    if( pxReport == NULL )
+    if( xCcedfFreeRTOSStart( &xRunConfig ) != pdPASS )
     {
-        ( void ) fprintf( stderr, "Unable to open report file: ccedf_report.txt\n" );
+        ( void ) fprintf( stderr, "Unable to start FreeRTOS ccEDF runtime.\n" );
         free( pxSystem );
         free( pxResult );
-        exit( 1 );
+        return 1;
     }
 
-    Ccedf_WriteReport( pxSystem, pxResult, pxReport );
-    fclose( pxReport );
+    vTaskStartScheduler();
 
-    ( void ) printf( "ccEDF report written to ccedf_report.txt\n" );
-    ( void ) fflush( stdout );
-
+    ( void ) fprintf( stderr, "FreeRTOS scheduler exited unexpectedly.\n" );
     free( pxSystem );
     free( pxResult );
-    exit( 0 );
+    return 1;
 }
 
 static const char * prvFindReadableFile( const char * const * ppcPaths )
@@ -153,28 +161,6 @@ static const char * prvFindReadableFile( const char * const * ppcPaths )
         }
 
         xIndex++;
-    }
-
-    return NULL;
-}
-
-static FILE * prvOpenReportFile( const char * pcReportPath )
-{
-    int iAttempt;
-
-    for( iAttempt = 0; iAttempt < 5; iAttempt++ )
-    {
-        FILE * pxReport;
-
-        pxReport = fopen( pcReportPath, "w" );
-
-        if( pxReport != NULL )
-        {
-            return pxReport;
-        }
-
-        ( void ) remove( pcReportPath );
-        vTaskDelay( pdMS_TO_TICKS( 1U ) );
     }
 
     return NULL;

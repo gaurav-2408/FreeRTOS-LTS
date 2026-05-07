@@ -193,6 +193,102 @@ int CcedfSystem_LoadActualExecutions( CcedfSystem_t * system,
     return 1;
 }
 
+int CcedfSystem_LoadFrequencies( CcedfSystem_t * system,
+                                 const char * frequency_file )
+{
+    FILE * fp;
+    char line[ 1024 ];
+    char * cursor;
+    char * end;
+    double parsed[ CCEDF_MAX_FREQUENCIES ];
+    size_t count = 0U;
+    size_t index;
+
+    if( ( system == NULL ) || ( frequency_file == NULL ) )
+    {
+        return 0;
+    }
+
+    fp = fopen( frequency_file, "r" );
+
+    if( fp == NULL )
+    {
+        return 0;
+    }
+
+    line[ 0 ] = '\0';
+
+    while( ( count < CCEDF_MAX_FREQUENCIES ) &&
+           ( fgets( line + strlen( line ),
+                    ( int ) ( sizeof( line ) - strlen( line ) ),
+                    fp ) != NULL ) )
+    {
+        if( strchr( line, '\n' ) != NULL )
+        {
+            break;
+        }
+    }
+
+    fclose( fp );
+
+    cursor = line;
+
+    while( count < CCEDF_MAX_FREQUENCIES )
+    {
+        double value = strtod( cursor, &end );
+
+        if( cursor == end )
+        {
+            break;
+        }
+
+        if( value <= 0.0 )
+        {
+            return 0;
+        }
+
+        parsed[ count ] = value;
+        count++;
+        cursor = end;
+    }
+
+    if( count == 0U )
+    {
+        return 0;
+    }
+
+    for( index = 1U; index < count; index++ )
+    {
+        double value = parsed[ index ];
+        size_t insert = index;
+
+        while( ( insert > 0U ) &&
+               ( parsed[ insert - 1U ] > value ) )
+        {
+            parsed[ insert ] = parsed[ insert - 1U ];
+            insert--;
+        }
+
+        parsed[ insert ] = value;
+    }
+
+    for( index = 1U; index < count; index++ )
+    {
+        if( ( parsed[ index ] - parsed[ index - 1U ] ) < CCEDF_EPSILON )
+        {
+            return 0;
+        }
+    }
+
+    for( index = 0U; index < count; index++ )
+    {
+        system->frequencies[ index ] = parsed[ index ];
+    }
+
+    system->frequency_count = count;
+    return 1;
+}
+
 double CcedfSystem_HyperperiodMs( const CcedfSystem_t * system )
 {
     long long hp;
@@ -468,8 +564,8 @@ void Ccedf_WriteReport( const CcedfSystem_t * system,
 
     total_energy_j = active_energy_j + idle_energy_j;
 
-    fprintf( out, "Cycle-conserving EDF (ccEDF) ADT simulation\n" );
-    fprintf( out, "Rule used from lecture PDF:\n" );
+    fprintf( out, "Cycle-conserving EDF (ccEDF) simulation\n" );
+    fprintf( out, "Rule used from Pillai and Shin RT-DVS paper:\n" );
     fprintf( out, "  release(Ti): Ui = Ci/Pi, then choose the lowest frequency covering sum(Ui)\n" );
     fprintf( out, "  completion(Ti): Ui = actual_cycles_i/Pi, then choose the lowest frequency covering sum(Ui)\n\n" );
 

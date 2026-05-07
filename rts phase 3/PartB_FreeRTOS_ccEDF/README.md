@@ -1,9 +1,10 @@
 # Part B: FreeRTOS ccEDF Implementation
 
-This example implements cycle-conserving EDF as a deterministic FreeRTOS-hosted simulation task.
-It uses the same ccEDF ADT engine as Part A so the report output matches Part A exactly for the same `input.txt`, `actual.txt`, and horizon.
+This example runs cycle-conserving EDF from inside a dedicated FreeRTOS task.
+It reuses the same ccEDF engine as Part A so the scheduling policy matches the
+paper exactly while still being hosted by a FreeRTOS application.
 
-The policy follows the lecture PDF:
+The policy follows the ccEDF rule from the Pillai and Shin RT-DVS paper:
 
 - On task release, `Ui = Ci / Pi`.
 - On task completion, `Ui = actual_cycles_i / Pi`.
@@ -19,6 +20,9 @@ The demo reads the same input files used by Phase 3 Part A:
 
 `actual.txt` has one row per task, with actual computation requirements for successive invocations at maximum frequency.
 Decimal values are accepted. If a row has fewer values than released jobs, later jobs fall back to that task's WCET.
+`frequencies.txt`, when present, contains one whitespace-separated row of
+normalized frequency levels. If the file is omitted, the demo uses the default
+levels `0.50 0.75 1.00`.
 The report is written to `ccedf_report.txt`.
 It includes an energy estimate using `Pactive = Pmax * f^3`, with default `Pmax=1.0 W` and `Pidle=0.0 W`.
 
@@ -29,7 +33,17 @@ cmake -S . -B build
 cmake --build build
 ```
 
-Run from this directory or from `build`; the demo checks both `input.txt` and `../input.txt`.
-By default, the demo runs through the task-set hyperperiod. Define `CCEDF_SIM_HORIZON_MS` to a positive value to use a shorter horizon.
+Run from this directory or from `build`; the demo checks both `input.txt` and
+`../input.txt`. By default, the demo runs through the task-set hyperperiod.
+Pass an optional first argument to choose a shorter horizon in milliseconds:
 
-For identical output with Part A, run both with the same horizon.
+```sh
+./ccedf_demo 20
+```
+
+An optional second argument overrides the report path. The legacy
+`CCEDF_SIM_HORIZON_MS` define is still accepted as a fallback when no horizon
+argument is provided.
+
+Because Part B reuses the same core engine as Part A, both parts should produce
+the same report for the same inputs and horizon.

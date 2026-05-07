@@ -80,6 +80,8 @@ int CcedfSystem_LoadTasks( CcedfSystem_t * system,
                            const char * task_file );
 int CcedfSystem_LoadActualExecutions( CcedfSystem_t * system,
                                       const char * actual_file );
+int CcedfSystem_LoadFrequencies( CcedfSystem_t * system,
+                                 const char * frequency_file );
 double CcedfSystem_HyperperiodMs( const CcedfSystem_t * system );
 int Ccedf_Run( const CcedfSystem_t * system,
                double release_horizon_ms,

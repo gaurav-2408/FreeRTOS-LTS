@@ -5,15 +5,18 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="${1:-help}"
 TARGET_LOWER="${TARGET,,}"
 HORIZON_MS="${2:-0}"
-RELEASES="${3:-9}"
+SCENARIO_DIR="${3:-}"
 CC="${CC:-gcc}"
 
-case "$TARGET_LOWER" in
-    partb|phase3-b|phase3-partb)
-        HORIZON_MS="${2:-0}"
-        RELEASES="0"
-        ;;
-esac
+resolve_dir() {
+    local candidate="$1"
+
+    if [[ "$candidate" = /* ]]; then
+        printf '%s\n' "$candidate"
+    else
+        printf '%s\n' "$ROOT/$candidate"
+    fi
+}
 
 run_phase2() {
     local phase2="$ROOT/rts phase 2"
@@ -44,15 +47,22 @@ run_phase2() {
 
 run_phase3_parta() {
     local part_a="$ROOT/rts phase 3/PartA_Normal_ADT_ccEDF"
+    local scenario_dir="$part_a"
+
+    if [[ -n "$SCENARIO_DIR" ]]; then
+        scenario_dir="$(resolve_dir "$SCENARIO_DIR")"
+    fi
 
     echo "== RTS Phase 3 Part A: Normal ADT ccEDF =="
     pushd "$part_a" >/dev/null
 
     "$CC" -Wall -Wextra -std=c99 -o ccedf_adt.exe main.c ccedf_adt.c
+    pushd "$scenario_dir" >/dev/null
     rm -f ccedf_report.txt
     sleep 0.2
-    ./ccedf_adt.exe input.txt actual.txt ccedf_report.txt "$HORIZON_MS"
-    echo "Part A report written to: $part_a/ccedf_report.txt"
+    "$part_a/ccedf_adt.exe" input.txt actual.txt ccedf_report.txt "$HORIZON_MS"
+    echo "Part A report written to: $scenario_dir/ccedf_report.txt"
+    popd >/dev/null
 
     popd >/dev/null
 }
@@ -62,6 +72,11 @@ run_phase3_partb() {
     local part_a="$ROOT/rts phase 3/PartA_Normal_ADT_ccEDF"
     local kernel="$ROOT/FreeRTOS/FreeRTOS-Kernel"
     local output="ccedf_demo"
+    local scenario_dir="$part_b"
+
+    if [[ -n "$SCENARIO_DIR" ]]; then
+        scenario_dir="$(resolve_dir "$SCENARIO_DIR")"
+    fi
 
     echo "== RTS Phase 3 Part B: FreeRTOS ccEDF =="
     pushd "$part_b" >/dev/null
@@ -69,13 +84,14 @@ run_phase3_partb() {
     case "$(uname -s)" in
         MINGW*|MSYS*|CYGWIN*)
             output="ccedf_demo.exe"
-            "$CC" -std=gnu99 -Wall -Wextra -DCCEDF_SIM_HORIZON_MS="$HORIZON_MS" \
+            "$CC" -std=gnu99 -Wall -Wextra \
                 -I. \
                 -I"$part_a" \
                 -I"$kernel/include" \
                 -I"$kernel/portable/MSVC-MingW" \
                 -o "$output" \
                 main.c \
+                ccedf_freertos.c \
                 "$part_a/ccedf_adt.c" \
                 "$kernel/croutine.c" \
                 "$kernel/event_groups.c" \
@@ -90,7 +106,7 @@ run_phase3_partb() {
                 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
             ;;
         *)
-            "$CC" -std=gnu99 -Wall -Wextra -DCCEDF_SIM_HORIZON_MS="$HORIZON_MS" \
+            "$CC" -std=gnu99 -Wall -Wextra \
                 -I. \
                 -I"$part_a" \
                 -I"$kernel/include" \
@@ -98,6 +114,7 @@ run_phase3_partb() {
                 -I"$kernel/portable/ThirdParty/GCC/Posix/utils" \
                 -o "$output" \
                 main.c \
+                ccedf_freertos.c \
                 "$part_a/ccedf_adt.c" \
                 "$kernel/croutine.c" \
                 "$kernel/event_groups.c" \
@@ -113,10 +130,12 @@ run_phase3_partb() {
             ;;
     esac
 
+    pushd "$scenario_dir" >/dev/null
     rm -f ccedf_report.txt
     sleep 0.2
-    "./$output"
-    echo "Part B report written to: $part_b/ccedf_report.txt"
+    "$part_b/$output" "$HORIZON_MS"
+    echo "Part B report written to: $scenario_dir/ccedf_report.txt"
+    popd >/dev/null
 
     popd >/dev/null
 }
@@ -125,9 +144,9 @@ show_usage() {
     cat <<USAGE
 Usage:
   ./run_rts.sh phase2
-  ./run_rts.sh phase3-parta [horizon_ms, 0=hyperperiod]
-  ./run_rts.sh phase3-partb [horizon_ms, 0=hyperperiod]
-  ./run_rts.sh all [horizon_ms, 0=hyperperiod] [releases]
+  ./run_rts.sh phase3-parta [horizon_ms, 0=hyperperiod] [scenario_dir]
+  ./run_rts.sh phase3-partb [horizon_ms, 0=hyperperiod] [scenario_dir]
+  ./run_rts.sh all [horizon_ms, 0=hyperperiod]
 
 Aliases:
   parta, phase3-a, phase3-parta

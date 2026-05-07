@@ -1,0 +1,101 @@
+
+EDF Scheduler Results:
+Decision Points: 16
+Context Switches: 7 (voluntary=5 involuntary=2)
+Preemptions: 2
+Cache Impact: 15
+CPU Utilization: 0.555
+
+Task 1:
+Response (min/avg/max): 0.50 0.74 1.10
+Waiting (min/avg/max): 0.00 0.10 0.50
+Latency (min/avg/max): 0.50 0.64 0.80
+Lateness (min/avg/max): -3.50 -3.26 0.00
+Arrival Jitter (abs/rel): 0.00 0.00
+Response Jitter (abs/rel): 0.60 0.81
+
+Task 2:
+Response (min/avg/max): 1.00 1.43 1.80
+Waiting (min/avg/max): 0.00 0.15 0.60
+Latency (min/avg/max): 1.00 1.27 1.50
+Lateness (min/avg/max): -4.00 -3.58 0.00
+Arrival Jitter (abs/rel): 0.00 0.00
+Response Jitter (abs/rel): 0.80 0.56
+
+Task 3:
+Response (min/avg/max): 6.70 6.70 6.70
+Waiting (min/avg/max): 3.90 3.90 3.90
+Latency (min/avg/max): 4.90 4.90 4.90
+Lateness (min/avg/max): -13.30 -13.30 0.00
+Arrival Jitter (abs/rel): 0.00 0.00
+Response Jitter (abs/rel): 0.00 0.00
+
+Schedule:
+Task 1 Job 1: 0.0 - 0.6
+Task 2 Job 1: 0.6 - 1.8
+Task 3 Job 1: 1.8 - 4.0
+Task 1 Job 2: 4.0 - 4.7
+Task 3 Job 1: 4.7 - 5.0
+Task 2 Job 2: 5.0 - 6.4
+Task 3 Job 1: 6.4 - 6.7
+Idle: 6.7 - 8.0
+Task 1 Job 3: 8.0 - 8.5
+Idle: 8.5 - 10.0
+Task 2 Job 3: 10.0 - 11.0
+Idle: 11.0 - 12.0
+Task 1 Job 4: 12.0 - 12.8
+Idle: 12.8 - 15.0
+Task 2 Job 4: 15.0 - 16.5
+Task 1 Job 5: 16.5 - 17.1
+
+
+RM Scheduler Results:
+Decision Points: 17
+Context Switches: 8 (voluntary=5 involuntary=3)
+Preemptions: 3
+Cache Impact: 16
+CPU Utilization: 0.555
+
+Task 1:
+Response (min/avg/max): 0.50 0.64 0.80
+Waiting (min/avg/max): 0.00 0.00 0.00
+Latency (min/avg/max): 0.50 0.64 0.80
+Lateness (min/avg/max): -3.50 -3.36 0.00
+Arrival Jitter (abs/rel): 0.00 0.00
+Response Jitter (abs/rel): 0.30 0.47
+
+Task 2:
+Response (min/avg/max): 1.00 1.58 2.10
+Waiting (min/avg/max): 0.00 0.30 0.60
+Latency (min/avg/max): 1.00 1.42 2.10
+Lateness (min/avg/max): -4.00 -3.43 0.00
+Arrival Jitter (abs/rel): 0.00 0.00
+Response Jitter (abs/rel): 1.10 0.70
+
+Task 3:
+Response (min/avg/max): 6.70 6.70 6.70
+Waiting (min/avg/max): 3.90 3.90 3.90
+Latency (min/avg/max): 4.90 4.90 4.90
+Lateness (min/avg/max): -13.30 -13.30 0.00
+Arrival Jitter (abs/rel): 0.00 0.00
+Response Jitter (abs/rel): 0.00 0.00
+
+Schedule:
+Task 1 Job 1: 0.0 - 0.6
+Task 2 Job 1: 0.6 - 1.8
+Task 3 Job 1: 1.8 - 4.0
+Task 1 Job 2: 4.0 - 4.7
+Task 3 Job 1: 4.7 - 5.0
+Task 2 Job 2: 5.0 - 6.4
+Task 3 Job 1: 6.4 - 6.7
+Idle: 6.7 - 8.0
+Task 1 Job 3: 8.0 - 8.5
+Idle: 8.5 - 10.0
+Task 2 Job 3: 10.0 - 11.0
+Idle: 11.0 - 12.0
+Task 1 Job 4: 12.0 - 12.8
+Idle: 12.8 - 15.0
+Task 2 Job 4: 15.0 - 16.0
+Task 1 Job 5: 16.0 - 16.6
+Task 2 Job 4: 16.6 - 17.1
+
